@@ -1,7 +1,7 @@
 /* Core: stated assumptions, small maths, ridge fits, held-out tests and the term chooser (all scripts share one scope). */
 'use strict';
 
-const SCENARIO = { deposit: 10000, share: 0.1, months: 12, billRate: 0.04 };
+const SCENARIO = { deposit: 10000, share: 0.1, weeks: 12, billRate: 0.04 }, ODDS_MONTHS = 12;   // weeks: the farm horizon; rank odds look 12 months ahead
 const UNDATED_MONTHS = 24;
 
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
@@ -49,12 +49,12 @@ function fitRidgeLogit(X, y, penalty) {
   return b;
 }
 
-/** Intercept, term columns (penalty 0.01), one ridge column per category (penalty 4). */
+/** Intercept, term columns (penalty 0.01), one ridge column per category (penalty lam, 4 unless the term says). */
 function designFor(terms, cats) {
   const penalty = [0], spans = [], probe = { tvl: 1e8, growth: 0, months: 0, chains: 1, members: 1 };
   for (const t of terms) {
     const from = penalty.length;
-    penalty.push(...(t.byCategory ? cats.map(() => 4) : t.columns(probe).map(() => 0.01)));
+    penalty.push(...(t.byCategory ? cats.map(() => t.lam ?? 4) : t.columns(probe).map(() => 0.01)));
     spans.push({ key: t.key, from, to: penalty.length });
   }
   return { penalty, spans, row: (f) => [1, ...terms.flatMap((t) => (t.byCategory ? cats.map((c) => +(f.category === c)) : t.columns(f)))] };
@@ -80,7 +80,7 @@ function chooseTerms(terms, test) {
   let now = test([]);
   const table = [termVerdict('flat', null, true, now)];
   for (const t of terms) {
-    const trial = test([...kept, t]), ok = trial.cv < now.cv && trial.wf < now.wf;
+    const trial = test([...kept, t]), ok = t.open !== false && trial.cv < now.cv && trial.wf < now.wf;
     table.push(termVerdict(t.key, t.label, ok, trial));
     if (ok) { kept.push(t); now = trial; }
   }

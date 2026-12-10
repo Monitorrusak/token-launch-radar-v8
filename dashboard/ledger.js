@@ -37,5 +37,5 @@ function ledgerSection(run, snap) {
   const B = run.buckets, n = snap.protocols.length, setAside = B.setAside.map((p) => ({ slug: p.slug, name: p.name, category: p.category || 'Other', tvl_usd: p.tvl_usd, reason: setAsideReason(p) })).sort((a, b) => b.tvl_usd - a.tvl_usd);
   const parts = B.ranked.length + B.traded.length + setAside.length;
   return { ranked: B.ranked.length, watchlist: B.watchlist.length, watchlistTotal: snap.watchlist.length, parented: B.parented.length, traded: B.traded.length, tradedPriced: B.traded.filter((p) => p.mcap_usd > 0).length,
-    setAside, excluded: setAside.length, total: n, floor: snap.floor_usd, accounted: { total: n, sum: parts, ok: parts === n } };
+    setAside, excluded: setAside.length, total: n, floor: snap.floor_usd, accounted: parts === n };
 }
