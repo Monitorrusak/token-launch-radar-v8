@@ -97,12 +97,14 @@ for (const name of shots) {
 const dossier = buildDossier(out, { text_max_bytes: 65_536 });
 writeFileSync(join(out, 'dossier.json'), dossier);
 const dossierBytes = Buffer.byteLength((JSON.parse(Buffer.from(dossier).toString('utf8')) as { text: string }).text);
+// The same FNV-1a the page shows in its "Page vs board.json" card, over the bytes of board.json.
+const boardSum = (Buffer.from(`${boardText}\n`).reduce((h, c) => Math.imul(h ^ c, 16777619), 0x811c9dc5) >>> 0).toString(16).padStart(8, '0');
 
 const { ledger, farm } = board;
 const calls = Object.entries(farm.calls).map(([call, n]) => `${n} ${call}`).join(', ');
 process.stdout.write(
   `token radar: ${ledger.ranked} pre-token protocols ranked, watchlist ${ledger.watchlist}/${ledger.watchlistTotal}, ` +
     `${ledger.traded} traded tokens used as comparables, ${ledger.excluded} set aside by the house rule; farm calls: ${calls}\n` +
-    `token radar: wrote board.json, data.js, dashboard/ (${pageFiles.length} files), screenshots/ (${shots.length}) and dossier.json ` +
+    `token radar: wrote board.json (FNV-1a ${boardSum}), data.js, dashboard/ (${pageFiles.length} files), screenshots/ (${shots.length}) and dossier.json ` +
     `(text ${dossierBytes} of 65536 bytes)\n`,
 );

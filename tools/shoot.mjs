@@ -19,8 +19,9 @@ const WINDOW = { width: 1440, height: 900, minBytes: 300 * 1024, maxBytes: 350 *
 const outDir = resolve(flag('out', 'out'));
 const shots = [
   ['1-board.png', flag('board', '#/')],
-  ['2-detail.png', `#/p/${flag('detail', 'curvance')}`],
-  ['3-filtered.png', flag('filtered', '#/?tier=watch&sort=farm.net_per_hour&dir=-1')],   // sort takes a column key from page.js COLS
+  ['2-detail.png', `#/p/${flag('detail', 'goonfi')}`],
+  // keys from page.js START, sort from COLS; MARGINAL because no row clears FARM at the default $10k (the rail shows what each still needs)
+  ['3-filtered.png', flag('filtered', '#/?call=MARGINAL&sort=farm.net_per_hour&dir=-1')],
 ];
 const BROWSERS = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
